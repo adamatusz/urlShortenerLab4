@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  url-writer:
+    build: ./url-writer
+    ports:
+      - "8081:8081"
+    depends_on:
+      - cassandra-node1
+    environment:
+      - SPRING_CASSANDRA_CONTACT_POINTS=cassandra-node1
+      - SPRING_CASSANDRA_PORT=9042
+    networks:
+      - app-network
+
+  url-reader:
+    build: ./url-reader
+    ports:
+      - "8082:8082"
+    depends_on:
+      - cassandra-node1
+    environment:
+      - SPRING_CASSANDRA_CONTACT_POINTS=cassandra-node1
+      - SPRING_CASSANDRA_PORT=9042
+    networks:
+      - app-network
+
+  url-cleaner:
+    build: ./url-cleaner
+    restart: on-failure
+    depends_on:
+      - cassandra-node1
+    environment:
+      - SPRING_CASSANDRA_CONTACT_POINTS=cassandra-node1
+      - SPRING_CASSANDRA_PORT=9042
+      - SPRING_CASSANDRA_LOCAL_DATACENTER=datacenter1
+      - SPRING_CASSANDRA_KEYSPACE_NAME=url_keyspace
+    networks:
+      - app-network
+
+  cassandra-node1:
+    image: cassandra:4.1
+    container_name: cassandra-node1
+    ports:
+      - "9043:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=UrlCluster
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_DC=datacenter1
+    networks:
+      - app-network
+
+  cassandra-node2:
+    image: cassandra:4.1
+    container_name: cassandra-node2
+    environment:
+      - CASSANDRA_CLUSTER_NAME=UrlCluster
+      - CASSANDRA_SEEDS=cassandra-node1 # Node2 dołącza do Node1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_DC=datacenter1
+    depends_on:
+      - cassandra-node1
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

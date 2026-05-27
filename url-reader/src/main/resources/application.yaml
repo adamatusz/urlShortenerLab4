@@ -1,0 +1,10 @@
+spring:
+  cassandra:
+    contact-points: ${SPRING_CASSANDRA_CONTACT_POINTS:127.0.0.1}
+    port: 9043
+    keyspace-name: url_keyspace
+    local-datacenter: datacenter1
+    schema-action: create-if-not-exists
+
+server:
+  port: 8082

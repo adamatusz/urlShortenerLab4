@@ -1,0 +1,11 @@
+spring:
+  cassandra:
+    # Zmienna środowiskowa. IntelliJ połączy się z 127.0.0.1, a w Dockerze z cassandra-node1
+    contact-points: ${SPRING_CASSANDRA_CONTACT_POINTS:127.0.0.1}
+    port: 9043 # Nowy port, który przekierowany w docker-compose
+    keyspace-name: url_keyspace
+    local-datacenter: datacenter1
+    schema-action: create-if-not-exists # Spring Boot tworzy tabelę.
+
+server:
+  port: 8081
